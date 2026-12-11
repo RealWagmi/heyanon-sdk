@@ -83,7 +83,26 @@ export interface SolanaFunctionOptions {
     readonly sendTransactions: (props: Solana.types.SendTransactionProps) => Promise<Solana.types.TransactionReturn>;
     /** Sign transactions (optional) */
     readonly signTransactions?: (props: Solana.types.SignTransactionsProps) => Promise<(SolanaTransaction | SolanaVersionedTransaction)[]>;
+    /** UI amount factors of Token-2022 mints as they were when the call was saved to run later; absent for an immediate call (optional) */
+    readonly recordedUiAmountFactors?: { readonly [mint: string]: SolanaRecordedUiAmountFactor | undefined };
 }
+
+/**
+ * UI amount factor of a Token-2022 mint, as read from the chain.
+ * `multiplier` and `factor` are exact decimal strings without an exponent.
+ * A function must refuse an entry of a kind it does not know.
+ */
+export type SolanaRecordedUiAmountFactor =
+    | {
+          readonly kind: 'scaled';
+          /** The multiplier in effect: UI amount = amount * multiplier / 10^decimals */
+          readonly multiplier: string;
+      }
+    | {
+          readonly kind: 'interestBearing';
+          /** The accrued interest factor: UI amount = amount * factor / 10^decimals */
+          readonly factor: string;
+      };
 
 /**
  * Options for working with TON blockchain
